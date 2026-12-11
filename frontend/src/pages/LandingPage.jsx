@@ -432,7 +432,7 @@ export default function LandingPage() {
             </div>
 
             <div className="space-y-3.5">
-              {publicData.recentComplaints.map((c) => (
+              {(publicData.recentComplaints || []).map((c) => (
                 <Link
                   key={c.complaintId}
                   to={`/track/${c.complaintId}`}
@@ -476,7 +476,7 @@ export default function LandingPage() {
                 Full Map →
               </Link>
             </div>
-            <ComplaintMap mode="view" markers={publicData.mapMarkers} height="430px" />
+            <ComplaintMap mode="view" markers={publicData.mapMarkers || []} height="430px" />
             <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <ShieldCheck className="h-4 w-4 text-civic-600 shrink-0" />
               Locations are approximate to protect citizen privacy. Personal details are never shown publicly.

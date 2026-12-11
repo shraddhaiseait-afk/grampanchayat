@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { ToastProvider } from './context/ToastContext';
@@ -49,13 +49,50 @@ function ProtectedRoute({ allowedRoles = null }) {
   return <Outlet />;
 }
 
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, errorMessage: '' };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, errorMessage: error?.message || 'Unexpected rendering error' };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6 text-slate-900">
+          <div className="max-w-md rounded-2xl border border-rose-200 bg-white p-6 shadow-lg text-center space-y-3">
+            <h1 className="text-lg font-bold text-rose-700">Something went wrong loading GramConnect</h1>
+            <p className="text-xs text-slate-600">{this.state.errorMessage}</p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="rounded-xl bg-navy-800 px-4 py-2 text-xs font-bold text-white"
+            >
+              Reload Page
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
+  const useHash = import.meta.env.VITE_USE_HASH_ROUTER === 'true';
+  const RouterWrapper = useHash ? HashRouter : BrowserRouter;
+  const routerProps = useHash ? {} : { basename: import.meta.env.BASE_URL };
+
   return (
-    <ThemeProvider>
-      <LanguageProvider>
-        <ToastProvider>
-          <AuthProvider>
-            <BrowserRouter>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <LanguageProvider>
+          <ToastProvider>
+            <AuthProvider>
+              <RouterWrapper {...routerProps}>
               <Routes>
                 {/* Public Portal Routes */}
                 <Route element={<PublicShell />}>
@@ -91,10 +128,11 @@ export default function App() {
 
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
-            </BrowserRouter>
-          </AuthProvider>
-        </ToastProvider>
-      </LanguageProvider>
-    </ThemeProvider>
+              </RouterWrapper>
+            </AuthProvider>
+          </ToastProvider>
+        </LanguageProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 }

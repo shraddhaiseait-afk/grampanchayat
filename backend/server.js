@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
 const { connectDB, isMongoConnected } = require('./config/db');
 const { seedIfEmpty } = require('./utils/dataService');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
@@ -42,6 +43,19 @@ app.use('/api/auth', authRoutes);
 app.use('/api/complaints', complaintRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/notifications', notificationRoutes);
+
+// Serve built frontend in production / full-stack deployment
+const frontendDistDir = path.join(__dirname, '..', 'frontend', 'dist');
+const frontendIndexHtml = path.join(frontendDistDir, 'index.html');
+if (fs.existsSync(frontendIndexHtml)) {
+  app.use(express.static(frontendDistDir));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
+      return next();
+    }
+    return res.sendFile(frontendIndexHtml);
+  });
+}
 
 // Error Handling
 app.use(notFound);
