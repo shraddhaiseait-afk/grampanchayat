@@ -4,12 +4,16 @@
   "private": true,
   "description": "GramConnect – Digital Complaint Portal for Gram Panchayat",
   "scripts": {
-    "build": "npm install --prefix backend && npm install --prefix frontend && npm run build --prefix frontend",
+    "build": "npm ci --prefix backend && npm ci --prefix frontend && npm run build --prefix frontend",
     "start": "npm --prefix backend start",
     "start:backend": "npm --prefix backend start",
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
     "build:frontend": "npm --prefix frontend run build",
     "seed": "npm --prefix backend run seed"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
+

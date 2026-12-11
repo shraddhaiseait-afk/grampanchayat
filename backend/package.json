@@ -8,8 +8,17 @@
     "dev": "nodemon server.js",
     "seed": "node utils/seedRunner.js"
   },
-  "keywords": ["gram-panchayat", "civic-tech", "grievance", "express", "mongodb"],
+  "keywords": [
+    "gram-panchayat",
+    "civic-tech",
+    "grievance",
+    "express",
+    "mongodb"
+  ],
   "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
@@ -17,10 +26,11 @@
     "express": "^4.19.2",
     "express-validator": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.5.1",
-    "multer": "^1.4.5-lts.1"
+    "mongoose": "^9.13.4",
+    "multer": "^2.5.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.4"
   }
 }
+

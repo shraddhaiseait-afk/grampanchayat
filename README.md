@@ -94,8 +94,27 @@ You can also use the **One-Click Citizen, Staff, and Admin Demo** buttons or the
 
 ## 5. Installation & Setup Guide
 
+### Production Deployment (Render)
+
+This repository includes a Render Blueprint at `render.yaml`. It builds the React frontend and runs the Express API in the same web service, so browser API requests stay on the deployed origin. In the Render dashboard, choose **New > Blueprint**, connect this GitHub repository, and apply the `render.yaml` service.
+
+Before the service starts, create a MongoDB database (MongoDB Atlas works) and enter these values in the Render service environment:
+
+| Variable | Value |
+| :--- | :--- |
+| `MONGO_URI` | Production MongoDB connection string, with a database user and database name |
+| `ADMIN_NAME` | Name for the first Panchayat administrator |
+| `ADMIN_EMAIL` | Email used to sign in to the admin console |
+| `ADMIN_MOBILE` | A valid 10-digit Indian mobile number |
+| `ADMIN_VILLAGE` | The administrator's Gram Panchayat name |
+| `ADMIN_PASSWORD` | A unique password of at least 12 characters |
+
+Render generates `JWT_SECRET` for the service. `NODE_ENV=production` and `DEMO_MODE=false` are set in the Blueprint. On first startup, the app creates the default categories, departments and officers, then creates the administrator from the supplied values. It does not load the public demo accounts or sample complaints into the production database. Keep `MONGO_URI` and the administrator password private. The Render free web service can sleep when idle, and uploaded evidence files on its local filesystem are temporary. Use a paid always-on service and persistent or object storage for uninterrupted availability and durable uploads.
+
+The existing `vercel.json` and `netlify.toml` configure frontend static hosting only; they do not deploy the Express API. Use the included Render Blueprint for the complete application unless you configure a separate backend and set `VITE_API_URL` accordingly.
+
 ### Prerequisites
-- Node.js `v18+` (tested on `v24.13.1`)
+- Node.js `v20+` (the backend uses Mongoose 9)
 - MongoDB Community Server or MongoDB Atlas URI *(optional — if MongoDB is unavailable, the backend automatically starts in Demo Persistence Mode using `backend/data/demo-db.json`)*
 
 ### Step 1: Configure Environment Variables
@@ -143,3 +162,4 @@ Then open **http://localhost:5173** in your browser.
 cd backend
 npm run seed
 ```
+

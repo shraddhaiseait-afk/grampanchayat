@@ -1,7 +1,13 @@
 const jwt = require('jsonwebtoken');
 const { dataService } = require('../utils/dataService');
 
-const getJwtSecret = () => process.env.JWT_SECRET || 'gramconnect_dev_jwt_secret_2026_secure';
+const getJwtSecret = () => {
+  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET must be configured in production.');
+  }
+  return 'gramconnect_dev_jwt_secret_2026_secure';
+};
 
 const generateToken = (user) => {
   return jwt.sign(
@@ -67,3 +73,4 @@ const authorize = (...roles) => {
 };
 
 module.exports = { generateToken, protect, optionalAuth, authorize };
+
